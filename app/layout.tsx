@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SidebarShell, type CollegeTreeItem } from "./components/Sidebar";
@@ -14,14 +15,12 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "전체 교과목 대시보드 | 2026년 2학기",
   description: "2026년 2학기 전체 교과목 개설 및 수강 현황 대시보드",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+async function SidebarWithData({ children }: { children: React.ReactNode }) {
   const courses = await fetchAllCourses();
   const treeMap = new Map<string, Set<string>>();
 
@@ -44,13 +43,19 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       return a.college.localeCompare(b.college, "ko");
     });
 
+  return <SidebarShell collegeTree={collegeTree}>{children}</SidebarShell>;
+}
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ko"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <SidebarShell collegeTree={collegeTree}>{children}</SidebarShell>
+        <Suspense fallback={<SidebarShell>{children}</SidebarShell>}>
+          <SidebarWithData>{children}</SidebarWithData>
+        </Suspense>
       </body>
     </html>
   );

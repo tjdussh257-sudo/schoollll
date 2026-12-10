@@ -14,6 +14,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "전체 교과목 대시보드 | 2026년 2학기",
   description: "2026년 2학기 전체 교과목 개설 및 수강 현황 대시보드",

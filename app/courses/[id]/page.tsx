@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { CourseRow } from "@/lib/courses";
 import { Breadcrumb } from "@/app/components/Breadcrumb";
 
-export default async function CourseDetailPage({
+async function CourseDetailContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -29,16 +29,14 @@ export default async function CourseDetailPage({
 
   return (
     <div className="space-y-6">
-      <Suspense fallback={null}>
-        <Breadcrumb
-          items={[
-            { label: "홈", href: "/" },
-            { label: "전체 교과목 대시보드", href: "/" },
-            { label: "전체 강좌 목록", href: "/courses", preserveQuery: true },
-            { label: courseName },
-          ]}
-        />
-      </Suspense>
+      <Breadcrumb
+        items={[
+          { label: "홈", href: "/" },
+          { label: "전체 교과목 대시보드", href: "/" },
+          { label: "전체 강좌 목록", href: "/courses", preserveQuery: true },
+          { label: courseName },
+        ]}
+      />
 
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
@@ -88,5 +86,21 @@ export default async function CourseDetailPage({
         </div>
       </div>
     </div>
+  );
+}
+
+export default function CourseDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-6 text-sm text-zinc-500">강좌 상세 정보를 불러오는 중...</div>
+      }
+    >
+      <CourseDetailContent params={params} />
+    </Suspense>
   );
 }
